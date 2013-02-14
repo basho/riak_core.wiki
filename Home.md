@@ -1,0 +1,1 @@
+Welcome to the riak_core wiki!
