@@ -1,14 +1,20 @@
-# Riak Core
 Riak Core is the framework upon which Riak, Basho's distributed Key/Value datastore, is built.  This Wiki is meant to help you understand the riak core and its source code. 
 
 Core is written in Erlang, using its OTP framework. You will need to understand Erlang and OTP to understand how Riak Core works. The [[Erlang/OTP in a Nutshell]] page is a good starting point.
 
 # Contents
+* [[Core in a nutshell | Home#wiki-intro]]
 * [[Dependencies | Home#wiki-dependencies]]
 * [[Main concepts | Home#wiki-concepts]]
 * [[Supervisor hierarchy | Home#wiki-supervisor]]
 * [[Source code documentation | Home#wiki-edoc]]
 * [[More info | Home#wiki-more]]
+
+<a id='intro'></a>
+## In a nutshell
+Riak Core handles the distribution of ownership among a group of nodes in a cluster.  An abstract space is split into a given number of partitions, each of which is owned by an entity called a virtual node. We normally refer to this space as a Ring.  The virtual nodes are spread among all the nodes in the cluster. The number of partitions is fixed, so adding and removing nodes would cause the virtual nodes to be re-distributed.  For example, your application may start with 64 partitions in a single node, and hence 64 virtual nodes running in that single node.  When another node is added ownership would be split, and you would end up with 2 nodes each one running 32 virtual nodes, and so on.
+
+A typical riak_core application would handle incoming requests by determining the partition they correspond to and routing them to the corresponding virtual node.  Requests could also span many or all partitions.  In core, that is handled by coverage queries.
 
 <a id='dependencies'></a>
 ## Dependencies
@@ -18,7 +24,7 @@ For an up to date list of the applications that riak_core depends on, see the [r
 ## Main concepts
 
 ### Ring
-Information about existing partitions and the virtual nodes responsible to handle them is stored in a data structure called the Ring.  The number of partitions in the ring is decided at installation time and stays fixed. There is current work being done to allow it to change size.  We also store data about buckets in it. This might change in the future as it limits scalability.  Information about ongoing ownership transitions are also stored in the ring, as well as the designated [[Claimant node | Home#wiki-claimant]].
+Information about existing partitions and the virtual nodes responsible to handle them is stored in a data structure called the Ring.  The number of partitions in the ring is decided at installation time and stays fixed. There is current work being done to allow it to change size.  We also store data about [[buckets|Home#wiki-buckets]] in it. This might change in the future as it limits scalability.  Information about ongoing ownership transitions are also stored in the ring, as well as the designated [[Claimant node | Home#wiki-claimant]].
 The ring structure is defined in [riak_core_ring](https://github.com/basho/riak_core/blob/master/src/riak_core_ring.erl) (it's the chstate_v2 record). Also see [riak_core_ring_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_ring_manager.erl).
 ### Virtual nodes
 Each virtual node (or vnode) is a worker responsible for a given partition in the ring. A riak_core node will host any number of vnodes, depending on the size of the ring and the number of nodes in the cluster. Basically, around (size of ring) / (number of nodes). What vnodes do will vary per application. In general, they handle commands that need to be executed for the partition they own. See more about their API in the vnode page
