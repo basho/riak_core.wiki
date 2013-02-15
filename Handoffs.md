@@ -26,7 +26,6 @@
        * the `riak_core_handoff_sender` catches an error https://github.com/basho/riak_core/blob/master/src/riak_core_handoff_sender.erl#L200-218
        * in some cases, it sends the vnode a `handoff_error` event, which will subsequently be forwarded on to the `riak_core_vnode_manager` https://github.com/basho/riak_core/blob/master/src/riak_core_vnode.erl#L299 & https://github.com/basho/riak_core/blob/master/src/riak_core_vnode.erl#L652
        * in the other cases, the sender dies with a non-`normal` reason. the sender is monitored by the `riak_core_handoff_manager` which in turn will take the reason the sender died and pass it on to the vnode https://github.com/basho/riak_core/blob/master/src/riak_core_handoff_manager.erl#L255-282 the vnode then in turn takes that error and passes it on to the `riak_core_vnode_manager` like the other case
-      * why the two different code paths that result in the same behavior w.r.t to the vnode i am not totally sure, but any nuances that influecned that decision (it also could just be old crufty code) will not affect the yakko implementation
      * once the `riak_core_vnode_manager` receives the `handoff_error` event it sends the `cancel_handoff` event to the vnode: https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_manager.erl#L414-417 
      * when the vnode receives the `cancel_handoff` event it calls `Mod:handoff_cancelled` and then returns to a non-handoff state https://github.com/basho/riak_core/blob/master/src/riak_core_vnode.erl#L426-437
 
