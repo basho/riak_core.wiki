@@ -14,7 +14,9 @@ The OTP framework provides an abstraction layer on top of erlang.  It defines ap
 * **Generic servers**: Processes that handle requests, which can be synchronous or asynchronous.
 * **State machines**: Processes that live in one of a finite number of states and respond to events in possibly different ways depending on the current state.
 
+The above are called OTP behaviors. Normally you would create a module and mark it as an implementation of one of these behaviors, then implement the callbacks required by that behavior.  This saves you from reinventing the wheel, but you need to familiarize yourself with what is required to implement each behavior and when to expect the OTP framework to call your callback functions.
+
 ## Learning resources
-The best way to learn Erlang and OTP is this free guide:
+To learn more about Erlang and OTP, I recommend this amazing free guide:
 * http://learnyousomeerlang.com/introduction
 
