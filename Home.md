@@ -1,7 +1,7 @@
 # Riak Core
 Riak Core is the framework upon which Riak, Basho's distributed Key/Value datastore, is built.  This Wiki is meant to help you understand the riak core and its source code. 
 
-Core is written in Erlang, using its OTP framework. You will need to understand Erlang and OTP to understand how Riak Core works. [[This page|Erlang/OTP in a Nutshell]] is a good starting point.
+Core is written in Erlang, using its OTP framework. You will need to understand Erlang and OTP to understand how Riak Core works. The [[Erlang/OTP in a Nutshell]] page is a good starting point.
 
 # Contents
 * [[Dependencies | Home#wiki-dependencies]]
