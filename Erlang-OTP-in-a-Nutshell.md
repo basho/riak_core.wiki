@@ -16,5 +16,5 @@ The OTP framework provides an abstraction layer on top of erlang.  It defines ap
 
 ## Learning resources
 The best way to learn Erlang and OTP is this free guide:
-* http://learnyousomeerlang.com
+* http://learnyousomeerlang.com/introduction
 
