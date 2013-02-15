@@ -16,8 +16,8 @@ For an up to date list of the applications that riak_core depends on, see the [r
 ## Main concepts
 
 ### Ring
-Information about existing partitions and the virtual nodes responsible to handle them is stored in a data structure called the Ring.  The number of partitions in the ring is decided at installation time and stays fixed. There is current work being done to allow it to change size.  Currently, we also store data about buckets in it. This might change in the future as it limits scalability.  Information about ongoing ownership transitions are also stored in the ring.
-See [riak_core_ring](https://github.com/basho/riak_core/blob/master/src/riak_core_ring.erl) and [riak_core_ring_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_ring_manager.erl).
+Information about existing partitions and the virtual nodes responsible to handle them is stored in a data structure called the Ring.  The number of partitions in the ring is decided at installation time and stays fixed. There is current work being done to allow it to change size.  We also store data about buckets in it. This might change in the future as it limits scalability.  Information about ongoing ownership transitions are also stored in the ring, as well as the designated [[Claimant node | Home#wiki-claimant]].
+The ring structure is defined in [riak_core_ring](https://github.com/basho/riak_core/blob/master/src/riak_core_ring.erl) (it's the chstate_v2 record). Also see [riak_core_ring_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_ring_manager.erl).
 ### Virtual nodes
 Each virtual node (or vnode) is a worker responsible for a given partition in the ring. A riak_core node will host any number of vnodes, depending on the size of the ring and the number of nodes in the cluster. Basically, around (size of ring) / (number of nodes). What vnodes do will vary per application. In general, they handle commands that need to be executed for the partition they own. See more about their API in the vnode page
 ### Buckets
@@ -28,6 +28,10 @@ Changes to the ring need to be propagated throughout the cluster. This is what t
 The main module involved is [riak_core_gossip](https://github.com/basho/riak_core/blob/master/src/riak_core_gossip.erl).
 ### Handoffs
 Ownership of a partition may be transferred from one virtual node to another under certain failure scenarios to guarantee high availability. If a node goes down unexpectedly, the partitions owned by the virtual nodes it contained will be temporarily handled by virtual nodes in other physical nodes.  If the original node comes back up, ownership will eventually be transferred back to the original owners, also called primary virtual nodes.  The virtual nodes that took over ownership in that scenario are called secondary virtual nodes. The process by which this ownership is negotiated and any relevant data is transferred to accomplish that is what we call a handoff.  Transfer of ownership may also occur when adding or removing physical nodes to the cluster.  See all the gory details in the [[handoff page| Handoffs]]
+
+<a id='claimant'></a>
+### Claimant
+At any given point, one node from the cluster is assigned the task of handling ownership changes when other nodes are added or removed from the cluster.  This process also involves keeping the cluster nicely balanced with partitions well spread out among all nodes.
 
 <a id='supervisor'></a>
 ## Supervisor hierarchy
