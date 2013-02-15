@@ -27,12 +27,41 @@ Ownership of a partition may be transferred from one virtual node to another und
 <a id='supervisor'></a>
 ## Supervisor hierarchy
 
-At the top, we have the [riak_core_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_sup.erl) module.
+At the top, we have the [riak_core_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_sup.erl) module.  Underneath that supervisor, we have the following process hierarchy:
 
+* [riak_core_sysmon_minder](https://github.com/basho/riak_core/blob/master/src/riak_core_sysmon_minder.erl)
+* [riak_core_vnode_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_sup.erl)
+ * [riak_core_vnode](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode.erl)</li>
+   <ul><li>[riak_core_vnode_worker_pool](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_worker_pool.erl)
+   <ul><li>[riak_core_vnode_worker](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_worker.erl)</li>
+    <li> ... (more workers)</li></ul>
+ * ... (more vnodes and their workers)
+* [riak_core_eventhandler_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_eventhandler_sup.erl)
+* [riak_core_ring_events](https://github.com/basho/riak_core/blob/master/src/riak_core_ring_events.erl)
+* [riak_core_ring_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_ring_manager.erl)
+* [riak_core_vnode_proxy_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_proxy_sup.erl)
+ * [riak_core_vnode_proxy](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_proxy.erl)
+ * ... (more vnode proxies)
+* [riak_core_node_watcher_events](https://github.com/basho/riak_core/blob/master/src/riak_core_node_watcher_events.erl)
+* [riak_core_node_watcher](https://github.com/basho/riak_core/blob/master/src/riak_core_node_watcher.erl)
+* [riak_core_vnode_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_manager.erl)
+* [riak_core_capability](https://github.com/basho/riak_core/blob/master/src/riak_core_capability.erl)
+* [riak_core_handoff_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_handoff_sup.erl)
+ * [riak_core_handoff_receiver_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_handoff_receiver_sup.erl)
+ * [riak_core_handoff_sender_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_handoff_sender_sup.erl)
+ * [riak_core_handoff_listener_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_handoff_listener_sup.erl)
+ * [riak_core_handoff_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_handoff_manager.erl)
+* [riak_core_gossip](https://github.com/basho/riak_core/blob/master/src/riak_core_gossip.erl)
+* [riak_core_claimant](https://github.com/basho/riak_core/blob/master/src/riak_core_claimant.erl)
+* [riak_core_stat_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_stat_sup.erl)
+ * [folsom_sup](https://github.com/boundary/folsom/blob/master/src/folsom_sup.erl)
+ * [riak_core_stats_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_stats_sup.erl)
+ * [riak_core_stat_calc_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_stat_calc_sup.erl)
+ 
 <a id='edoc'></a>
 ## Source code documentation
-Generated from the source using Erlang's edoc:
-* https://basho.github.com/riak_core
+For more detailed information about the modules and functions in the riak_core source code, go to the documentation generated from the source using Erlang's [edoc](http://www.erlang.org/doc/apps/edoc/chapter.html):
+* http://basho.github.com/riak_core
 
 <a id='more'></a>
 ## More information on Riak Core
