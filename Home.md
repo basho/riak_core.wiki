@@ -100,6 +100,7 @@ At the top, we have the [riak_core_sup](https://github.com/basho/riak_core/blob/
 <a id='paths'></a>
 # Main code paths
 
+<a id='startup'></a>
 ## Startup
 Life begins at the start method of [riak_core_app](https://github.com/basho/riak_core/blob/master/src/riak_core_app.erl). That is where the top of the [[supervisor hierarchy | Home#wiki-supervisor]] is started. At that point the OTP applications listed as dependencies of riak_core in the [rebar configuration file](https://github.com/basho/riak_core/blob/master/rebar.config) are already running.
 
