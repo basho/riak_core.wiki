@@ -1,14 +1,22 @@
-Riak Core is the framework upon which Riak, Basho's distributed Key/Value datastore, is built.  This Wiki is meant to help you understand the riak core and its source code. 
+Riak Core is the framework upon which Riak, Basho's distributed Key/Value datastore, is built.  This Wiki is meant to help you understand the riak core concepts and how they are connected to the source code modules. There is more detailed information about the riak_core modules and functions at http://basho.github.com/riak_core, the [edoc](http://www.erlang.org/doc/apps/edoc/chapter.html) pages generated straight from the source code. For more information, check out:
+
+* Mailing list: http://lists.basho.com/mailman/listinfo/riak-core_lists.basho.com
+* http://basho.com/where-to-start-with-riak-core/
 
 Core is written in Erlang, using its OTP framework. You will need to understand Erlang and OTP to understand how Riak Core works. The [[Erlang/OTP in a Nutshell]] page is a good starting point.
 
 # Contents
 * [[Core in a nutshell | Home#wiki-intro]]
-* [[Dependencies | Home#wiki-dependencies]]
 * [[Main concepts | Home#wiki-concepts]]
+  * [[The Ring | Home#wiki-ring]]
+  * [[Virtual nodes | Home#wiki-vnodes]]
+  * [[Buckets | Home#wiki-buckets]]
+  * [[Gossip | Home#wiki-gossip]]
+  * [[Handoffs | Home#wiki-handoffs]]
+  * [[Claims | Home#wiki-claims]]
+  * [[Capabilities | Home#wiki-capabilities]]
 * [[Supervisor hierarchy | Home#wiki-supervisor]]
-* [[Source code documentation | Home#wiki-edoc]]
-* [[More info | Home#wiki-more]]
+* [[Main code paths | Home#wiki-paths]]
 
 <a id='intro'></a>
 ## In a nutshell
@@ -16,28 +24,33 @@ Riak Core handles the distribution of ownership among a group of nodes in a clus
 
 A typical riak_core application would handle incoming requests by determining the partition they correspond to and routing them to the corresponding virtual node.  Requests could also span many or all partitions.  In core, that is handled by coverage queries.
 
-<a id='dependencies'></a>
-## Dependencies
-For an up to date list of the applications that riak_core depends on, see the [rebar configuration file](https://github.com/basho/riak_core/blob/master/rebar.config)
-
 <a id='concepts'></a>
 ## Main concepts
 
+<a id='ring'></a>
 ### Ring
 Information about existing partitions and the virtual nodes responsible to handle them is stored in a data structure called the Ring.  Each node in the cluster has a copy of this ring. The number of partitions in the ring is decided at installation time and stays fixed. There is current work being done to allow it to change size.  We also store data about [[buckets|Home#wiki-buckets]] in it. This might change in the future as it limits scalability.  Information about ongoing ownership transitions are also stored in the ring, as well as the designated [[Claimant node | Home#wiki-claimant]].
 The ring structure is defined in [riak_core_ring](https://github.com/basho/riak_core/blob/master/src/riak_core_ring.erl) (it's the chstate_v2 record). Also see [riak_core_ring_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_ring_manager.erl).
+
+<a id='vnodes'></a>
 ### Virtual nodes
 Each virtual node (or vnode) is a worker responsible for a given partition in the ring. A riak_core node will host any number of vnodes, depending on the size of the ring and the number of nodes in the cluster. Basically, around (size of ring) / (number of nodes). What vnodes do will vary per application. In general, they handle commands that need to be executed for the partition they own. See more about their API in the vnode page
+
+<a id='buckets'></a>
 ### Buckets
 Buckets are nothing but namespaces with configuration properties. Your application may use only one, or whatever number works best.
 See [riak_core_bucket](https://github.com/basho/riak_core/blob/master/src/riak_core_bucket.erl)
+
+<a id='gossip'></a>
 ### Gossip
 Changes to the ring need to be propagated throughout the cluster. This is what the gossip protocol is for. 
 The main module involved is [riak_core_gossip](https://github.com/basho/riak_core/blob/master/src/riak_core_gossip.erl).
+
+<a id='handoffs'></a>
 ### Handoffs
 Ownership of a partition may be transferred from one virtual node to another in a different node when nodes join or are removed from the cluster, and under certain failure scenarios to guarantee high availability. If a node goes down unexpectedly, the partitions owned by the virtual nodes it contained will be temporarily handled by virtual nodes in other physical nodes.  If the original node comes back up, ownership will eventually be transferred back to the original owners, also called primary virtual nodes.  The virtual nodes that took over ownership in that scenario are called secondary virtual nodes. The process by which this ownership is negotiated and any relevant data is transferred to accomplish that is what we call a handoff.  Transfer of ownership may also occur when adding or removing physical nodes to the cluster.  See all the gory details in the [[handoff page| Handoffs]]
 
-<a id='claimant'></a>
+<a id='claims'></a>
 ### Claimant
 At any given point, one node from the cluster is assigned the task of handling ownership changes when other nodes are added or removed from the cluster.  This process also involves keeping the cluster nicely balanced with partitions well spread out among all nodes.
 
@@ -79,13 +92,10 @@ At the top, we have the [riak_core_sup](https://github.com/basho/riak_core/blob/
  * [folsom_sup](https://github.com/boundary/folsom/blob/master/src/folsom_sup.erl)
  * [riak_core_stats_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_stats_sup.erl)
  * [riak_core_stat_calc_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_stat_calc_sup.erl)
- 
-<a id='edoc'></a>
-## Source code documentation
-For more detailed information about the modules and functions in the riak_core source code, go to the documentation generated from the source using Erlang's [edoc](http://www.erlang.org/doc/apps/edoc/chapter.html):
-* http://basho.github.com/riak_core
 
-<a id='more'></a>
-## More information on Riak Core
-* Mailing list: http://lists.basho.com/mailman/listinfo/riak-core_lists.basho.com
-* http://basho.com/where-to-start-with-riak-core/
+<a id='paths'></a>
+# Main code paths
+
+## Startup
+For an up to date list of the applications that riak_core depends on, see the [rebar configuration file](https://github.com/basho/riak_core/blob/master/rebar.config)
+
