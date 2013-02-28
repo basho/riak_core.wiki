@@ -13,7 +13,7 @@ Core is written in Erlang, using its OTP framework. You will need to understand 
   * [[Buckets | Home#wiki-buckets]]
   * [[Gossip | Home#wiki-gossip]]
   * [[Handoffs | Home#wiki-handoffs]]
-  * [[Claims | Home#wiki-claims]]
+  * [[Claimant | Home#wiki-claimant]]
   * [[Capabilities | Home#wiki-capabilities]]
 * [[Supervisor hierarchy | Home#wiki-supervisor]]
 * [[Main code paths | Home#wiki-paths]]
@@ -53,9 +53,9 @@ The main module involved is [riak_core_gossip](https://github.com/basho/riak_cor
 ## Handoffs
 Ownership of a partition may be transferred from one virtual node to another in a different node when nodes join or are removed from the cluster, and under certain failure scenarios to guarantee high availability. If a node goes down unexpectedly, the partitions owned by the virtual nodes it contained will be temporarily handled by virtual nodes in other physical nodes.  If the original node comes back up, ownership will eventually be transferred back to the original owners, also called primary virtual nodes.  The virtual nodes that took over ownership in that scenario are called secondary virtual nodes. The process by which this ownership is negotiated and any relevant data is transferred to accomplish that is what we call a handoff.  Transfer of ownership may also occur when adding or removing physical nodes to the cluster.  See all the gory details in the [[handoff page| Handoffs]]
 
-<a id='claims'></a>
-## Claims
-At any given point, one node from the cluster is assigned the task of handling ownership changes when other nodes are added or removed from the cluster.  This process also involves keeping the cluster nicely balanced with partitions well spread out among all nodes.
+<a id='claimant'></a>
+## Claimant
+At any given point, one node from the cluster is assigned the task of coordinating the addition and removal of nodes to the cluster.  This process also tries to keep the partition assignment nice and balanced when these cluster changes occur.  That is, as added nodes claim their share of the partitions and nodes leaving relinquish some, ideally the cluster should spread them evenly among the new set of nodes.  If the claimant node goes down, cluster changes will not be possible until a new one is chosen.
 
 <a id='capabilities'></a>
 ## Capabilities
@@ -106,7 +106,7 @@ Life begins at the start method of [riak_core_app](https://github.com/basho/riak
 
 <a id='add-node'></a>
 ## Adding a node
-The entry point is the staged_join functions in [riak_core](https://github.com/basho/riak_core/blob/master/src/riak_core.erl).  This is currently done in stages, with this code preparing the join for each new node and a final commit command performing the action (see commit_staged in [riak_core_console](https://github.com/basho/riak_core/blob/master/src/riak_core_console.erl).
+This is done in two stages, first with a join being staged by the staged_join functions in [riak_core](https://github.com/basho/riak_core/blob/master/src/riak_core.erl), then when the changes are commited by  commit_staged in [riak_core_console](https://github.com/basho/riak_core/blob/master/src/riak_core_console.erl.  This eventually tells the [[claimant node | Home#wiki-claimant]] to coordinate the addtion, which it does by updating the member information in its ring and forwarding the ring to other nodes by [[gossip | Home#wiki-gossip]].  Handoff of ownership will only start happening once all the nodes have seen the new ring.  When the last node receiving the new ring verifies that all nodes agree on it, it will start the process. That is done in the [riak_core_vnode_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_manager.erl) (see the handle_cast function matching the ring_changed event) of that last node as it receives a ring update event from the [riak_core_gossip](https://github.com/basho/riak_core/blob/master/src/riak_core_gossip.erl) process.
 
 <a id='remove-node'></a>
 ## Removing a node
