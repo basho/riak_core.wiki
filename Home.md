@@ -63,7 +63,7 @@ The claimant process is an Erlang gen_server implemented in [riak_core_claimant.
 
 <a id='capabilities'></a>
 ## Capabilities
-Sometimes not all nodes in a cluster are the same.  The most common scenario is a rolling upgrade. Nodes may be taken down, upgraded to a new version of the software and put back in the cluster. The new software may contain new features that the old version can not understand, so they should not be activated. But they should be used as soon as all nodes are upgraded.  This is resolved with the capabilities negotiation mechanism. 
+Sometimes not all nodes in a cluster have the same features.  The most common scenario is a rolling upgrade. Nodes may be taken down, upgraded to a new version of the software and put back in the cluster. The new software may contain new features that the old version can not understand, so they should not be activated. But they should be used as soon as all nodes are upgraded.  This is resolved with the capabilities negotiation mechanism. 
 
 See [riak_core_capability](https://github.com/basho/riak_core/blob/master/src/riak_core_capability.erl).
 
