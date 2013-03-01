@@ -18,8 +18,10 @@ Core is written in Erlang, using its OTP framework. You will need to understand 
 * [[Supervisor hierarchy | Home#wiki-supervisor]]
 * [[Main code paths | Home#wiki-paths]]
   * [[Startup | Home#wiki-startup]]
-  * [[Adding a node | Home#wiki-add-node]]
-  * [[Removing a node | Home#wiki-remove-node]]
+  * [[Cluster changes | Home#wiki-cluster-changes]]
+    * [[Adding nodes | Home#wiki-add-node]]
+    * [[Removing nodes | Home#wiki-remove-node]]
+    * [[Committing changes | Home#wiki-commit-changes]]
 
 <a id='intro'></a>
 # In a nutshell
@@ -106,10 +108,20 @@ At the top, we have the [riak_core_sup](https://github.com/basho/riak_core/blob/
 ## Startup
 Life begins at the start method of [riak_core_app](https://github.com/basho/riak_core/blob/master/src/riak_core_app.erl). That is where the top of the [[supervisor hierarchy | Home#wiki-supervisor]] is started. At that point the OTP applications listed as dependencies of riak_core in the [rebar configuration file](https://github.com/basho/riak_core/blob/master/rebar.config) are already running.
 
+<a id='cluster-changes'></a>
+## Cluster changes
+During the lifetime of a cluster, nodes are added or removed in different ways. These operations are done in two stages. First, the additions/removals are staged and core generates a plan of what to do when the changes take effect.  This will happen once you commit the plan. You can find entry points for these cluster operations in [riak_core_console.erl](https://github.com/basho/riak_core/blob/master/src/riak_core_console.erl), which are typically directly called by an admin shell script in your application. 
+
 <a id='add-node'></a>
-## Adding a node
-This is done in two stages, first with a join being staged by the staged_join functions in [riak_core](https://github.com/basho/riak_core/blob/master/src/riak_core.erl), then when the changes are commited by  commit_staged in [riak_core_console](https://github.com/basho/riak_core/blob/master/src/riak_core_console.erl).  This eventually tells the [[claimant node | Home#wiki-claimant]] to coordinate the addtion, which it does by updating the member information in its ring and forwarding the ring to other nodes by [[gossip | Home#wiki-gossip]].  Handoff of ownership will only start happening once all the nodes have seen the new ring.  When the last node receiving the new ring verifies that all nodes agree on it, it will start the process. That is done in the [riak_core_vnode_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_manager.erl) (see the handle_cast function matching the ring_changed event) of that last node as it receives a ring update event from the [riak_core_gossip](https://github.com/basho/riak_core/blob/master/src/riak_core_gossip.erl) process.
+### Adding a node 
+The staging step in this two step process is done by the  staged_join functions in [riak_core](https://github.com/basho/riak_core/blob/master/src/riak_core.erl), which simply updates the cluster change plan. 
+
+**TBD What happens the previous ring and partitions of the joining node?**
 
 <a id='remove-node'></a>
-## Removing a node
-This is similar to the node adding path above, and is also done in two stages.  The first happening in the stage_leave function of [riak_core](https://github.com/basho/riak_core/blob/master/src/riak_core.erl) and the commit in commit_staged of [riak_core_console](https://github.com/basho/riak_core/blob/master/src/riak_core_console.erl)
+### Removing a node 
+The staging step in this two step process is done by the stage_leave functions in [riak_core_console.erl](https://github.com/basho/riak_core/blob/master/src/riak_core_console.erl), which simply updates the cluster change plan. Besides the 'normal' case, there is also a force remove option, which will mark the node as 'invalid'. This will prevent any handoffs from originating from this node. 
+
+<a id='commit-changes'></a>
+### Committing cluster changes 
+The changes are committed by calling commit_staged in [riak_core_console.erl](https://github.com/basho/riak_core/blob/master/src/riak_core_console.erl).  This forwards to the [[claimant node | Home#wiki-claimant]] to coordinate the additions and removals, which it does by updating the member information in its ring and forwarding the ring to other nodes by [[gossip | Home#wiki-gossip]].  Handoff of ownership will only start happening once all the nodes have seen the new ring.  When the last node receiving the new ring verifies that all nodes have seen this new ring, it will start the process. That is done in the [riak_core_vnode_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_manager.erl) (see the handle_cast function matching the ring_changed event) of that last node as it receives a ring update event from the [riak_core_gossip](https://github.com/basho/riak_core/blob/master/src/riak_core_gossip.erl) process.  However, if the configured handoff concurrency is not high enough, only some of these handoffs will start.  A periodic tick should trigger a re-check in the future, and more handoffs will start up to the allowed limit. It is also possible to trigger this manually with the force_handoffs function in [riak_core_vnode_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_manager.erl).
