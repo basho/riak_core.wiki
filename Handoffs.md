@@ -3,6 +3,11 @@
 * Handoff starts when riak core decides a vnode is on a node (responsible for data) that it shouldn't be. There are two types of handoff: ownership transfer and hinted handoff. ownership transfer occurs when a vnode is determined to no longer belong to the physical node it is running on (e.g. when a new node joins the cluster) and the vnode needs to be moved. hinted handoff occurs when a "secondary" vnode took the responsibility for a "primary" vnode but the primary vnode is reachable again. In this case, riak core determines that the secondary vnode should handoff data to the primary. These two cases are opaque to a riak core application
 * There is a third type of transfer called "repair". This is only worth noting because it complicates the handoff implementation. The rest of these notes ignore repair. More about repair can be found in this commit: https://github.com/basho/riak_core/commit/036e409eb83903315dd43a37c7a93c9256863807
 
+## Handoff triggers
+
+* A ring update event for a ring that all other nodes have already seen.
+* A secondary vnode is idle for a period of time and the primary, original owner of the partition is up again.
+
 ## From the Perspective of the "Source VNode"
 
 * When riak core decides a vnode should perform handoff it calls `Mod:handoff_starting` and `Mod:is_empty`. This can occur even if a handoff is already in progress on that vnode
