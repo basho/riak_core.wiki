@@ -39,7 +39,9 @@ The ring structure is defined in [riak_core_ring](https://github.com/basho/riak_
 
 <a id='vnodes'></a>
 ## Virtual nodes
-Each virtual node (or vnode) is a worker responsible for a given partition in the ring. A riak_core node will host any number of vnodes, depending on the size of the ring and the number of nodes in the cluster. Basically, around (size of ring) / (number of nodes). What vnodes do will vary per application. In general, they handle commands that need to be executed for the partition they own. See more about their API in the vnode page
+Each virtual node (or vnode) is a process responsible for a given partition in the ring. A riak_core node will host any number of vnodes, depending on the size of the ring and the number of nodes in the cluster. Basically, around (size of ring) / (number of nodes). What vnodes do will vary per application. In general, they handle commands that need to be executed for the partition they own. Besides the main vnode process, riak_core provides a pool of workers that can execute asynchronous work on behalf of it.
+
+See more about their API in the [[vnode|Virtual Nodes]] page
 
 <a id='buckets'></a>
 ## Buckets
