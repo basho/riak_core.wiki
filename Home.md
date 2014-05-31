@@ -59,7 +59,7 @@ Ownership of a partition may be transferred from one virtual node to another in 
 
 <a id='claimant'></a>
 ## Claimant
-At any given point, one node from the cluster is assigned the task of coordinating the addition and removal of nodes to the cluster.  This process also tries to keep the partition assignment nice and balanced when these cluster changes occur.  That is, as added nodes claim their share of the partitions and nodes leaving relinquish some, ideally the cluster should spread them evenly among the new set of nodes.  If the claimant node goes down, cluster changes will not be possible until a new one is chosen.
+At any given point, one node from the cluster is assigned the task of coordinating the addition and removal of nodes to the cluster.  This process also tries to keep the partition assignment nice and balanced when these cluster changes occur.  That is, as added nodes claim their share of the partitions and nodes leaving relinquish some, ideally the cluster should spread them evenly among the new set of nodes.  If the claimant node goes down, cluster changes will not be possible until a new one is chosen or the claimant node is marked as down so another one can take the role.
 
 The claimant process is an Erlang gen_server implemented in [riak_core_claimant.erl](https://github.com/basho/riak_core/blob/master/src/riak_core_claimant.erl).  The algorithm used to reassign partitions when the cluster changes is in [riak_core_claim.erl](https://github.com/basho/riak_core/blob/master/src/riak_core_claim.erl).
 
