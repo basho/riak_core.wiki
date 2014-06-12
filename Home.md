@@ -129,7 +129,7 @@ The staging step in this two step process is done by the stage_leave functions i
 ### Committing cluster changes 
 The changes are committed by calling commit_staged in [riak_core_console.erl](https://github.com/basho/riak_core/blob/master/src/riak_core_console.erl).  This forwards to the [[claimant node | Home#wiki-claimant]] to coordinate the additions and removals, which it does by updating the member information in its ring and forwarding the ring to other nodes by [[gossip | Home#wiki-gossip]].  Handoff of ownership will only start happening once all the nodes have seen the new ring.  When the last node receiving the new ring verifies that all nodes have seen this new ring, it will start the process. That is done in the [riak_core_vnode_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_manager.erl) (see the handle_cast function matching the ring_changed event) of that last node as it receives a ring update event from the [riak_core_gossip](https://github.com/basho/riak_core/blob/master/src/riak_core_gossip.erl) process.  However, if the configured handoff concurrency is not high enough, only some of these handoffs will start.  A periodic tick should trigger a re-check in the future, and more handoffs will start up to the allowed limit. It is also possible to trigger this manually with the force_handoffs function in [riak_core_vnode_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_manager.erl).
 
-<a id='clustermeta'></a.
+<a id='clustermeta'></a>
 ### Cluster Metadata
 
 See https://gist.github.com/jrwest/d290c14e1c472e562548
