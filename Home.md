@@ -15,6 +15,8 @@ Core is written in Erlang, using its OTP framework. You will need to understand 
   * [[Handoffs | Home#wiki-handoffs]]
   * [[Claimant | Home#wiki-claimant]]
   * [[Capabilities | Home#wiki-capabilities]]
+  * [[Cluster Metadata | Home#wiki-clustermeta]]
+  * [Strong consistency](#strong-consistency)
 * [[Supervisor hierarchy | Home#wiki-supervisor]]
 * [[Main code paths | Home#wiki-paths]]
   * [[Startup | Home#wiki-startup]]
@@ -22,7 +24,6 @@ Core is written in Erlang, using its OTP framework. You will need to understand 
     * [[Adding nodes | Home#wiki-add-node]]
     * [[Removing nodes | Home#wiki-remove-node]]
     * [[Committing changes | Home#wiki-commit-changes]]
-* [[Cluster Metadata | Home#wiki-clustermeta]]
 
 <a id='intro'></a>
 # In a nutshell
@@ -69,6 +70,15 @@ The claimant process is an Erlang gen_server implemented in [riak_core_claimant.
 Sometimes not all nodes in a cluster have the same features.  The most common scenario is a rolling upgrade. Nodes may be taken down, upgraded to a new version of the software and put back in the cluster. The new software may contain new features that the old version can not understand, so they should not be activated. But they should be used as soon as all nodes are upgraded.  This is resolved with the capabilities negotiation mechanism. 
 
 See [riak_core_capability](https://github.com/basho/riak_core/blob/master/src/riak_core_capability.erl).
+
+<a id='clustermeta'></a>
+## Cluster Metadata
+
+See https://gist.github.com/jrwest/d290c14e1c472e562548
+
+## Strong Consistency
+
+When the strong consistency subsystem is enabled (see [riak_ensemble](https://github.com/basho/riak_ensemble/wiki)), the claimant is responsible for detecting node additions and removals and updating the ensemble cluster node list. This happens on the [periodic tick](https://github.com/basho/riak_core/blob/develop/src/riak_core_claimant.erl#L636)
 
 <a id='supervisor'></a>
 # Supervisor hierarchy
@@ -128,8 +138,3 @@ The staging step in this two step process is done by the stage_leave functions i
 <a id='commit-changes'></a>
 ### Committing cluster changes 
 The changes are committed by calling commit_staged in [riak_core_console.erl](https://github.com/basho/riak_core/blob/master/src/riak_core_console.erl).  This forwards to the [[claimant node | Home#wiki-claimant]] to coordinate the additions and removals, which it does by updating the member information in its ring and forwarding the ring to other nodes by [[gossip | Home#wiki-gossip]].  Handoff of ownership will only start happening once all the nodes have seen the new ring.  When the last node receiving the new ring verifies that all nodes have seen this new ring, it will start the process. That is done in the [riak_core_vnode_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_manager.erl) (see the handle_cast function matching the ring_changed event) of that last node as it receives a ring update event from the [riak_core_gossip](https://github.com/basho/riak_core/blob/master/src/riak_core_gossip.erl) process.  However, if the configured handoff concurrency is not high enough, only some of these handoffs will start.  A periodic tick should trigger a re-check in the future, and more handoffs will start up to the allowed limit. It is also possible to trigger this manually with the force_handoffs function in [riak_core_vnode_manager](https://github.com/basho/riak_core/blob/master/src/riak_core_vnode_manager.erl).
-
-<a id='clustermeta'></a>
-### Cluster Metadata
-
-See https://gist.github.com/jrwest/d290c14e1c472e562548
