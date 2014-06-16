@@ -9,7 +9,7 @@ Core is written in Erlang, using its OTP framework. You will need to understand 
 * [Core in a nutshell](#in-a-nutshell)
 * [Main concepts](#main-concepts)
   * [The Ring](#ring)
-  * [Virtual nodes](#virtual-vnodes)
+  * [Virtual nodes](#virtual-nodes)
   * [Buckets](#buckets)
   * [Gossip](#gossip)
   * [Handoffs](#handoffs)
@@ -23,7 +23,7 @@ Core is written in Erlang, using its OTP framework. You will need to understand 
   * [Cluster changes](#cluster-changes)
     * [Adding a node](#adding-a-node)
     * [Removing a node](#removing-a-node)
-    * [Committing cluster changes)(#committing-cluster-changes)
+    * [Committing cluster changes](#committing-cluster-changes)
 
 # In a nutshell
 Riak Core handles the distribution of ownership among a group of nodes in a cluster.  An abstract space is split into a given number of partitions, each of which is owned by an entity called a virtual node. We normally refer to this space as a Ring.  The virtual nodes are spread among all the nodes in the cluster. The number of partitions is fixed, so adding and removing nodes would cause the virtual nodes to be re-distributed.  For example, your application may start with 64 partitions in a single node, and hence 64 virtual nodes running in that single node.  When another node is added ownership would be split, and you would end up with 2 nodes each one running 32 virtual nodes, and so on.
