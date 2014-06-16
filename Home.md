@@ -6,7 +6,7 @@ Riak Core is the distributed systems framework upon which Riak, Basho's distribu
 Core is written in Erlang, using its OTP framework. You will need to understand Erlang and OTP to understand how Riak Core works. The [[Erlang/OTP in a Nutshell]] page is a good starting point.
 
 # Contents
-* [Core in a nutshell](#intro)
+* [Core in a nutshell](#in-a-nutshell)
 * [[Main concepts | Home#wiki-concepts]]
   * [[The Ring | Home#wiki-ring]]
   * [[Virtual nodes | Home#wiki-vnodes]]
