@@ -68,7 +68,7 @@ See https://gist.github.com/jrwest/d290c14e1c472e562548
 
 ## Strong Consistency
 
-When the strong consistency subsystem is enabled (see [riak_ensemble](https://github.com/basho/riak_ensemble/wiki)), the claimant is responsible for detecting node additions and removals and updating the ensemble cluster node list. This happens on the [periodic tick](https://github.com/basho/riak_core/blob/develop/src/riak_core_claimant.erl#L636)
+When the strong consistency subsystem is enabled (see [riak_ensemble](https://github.com/basho/riak_ensemble/wiki)), the claimant is responsible for detecting node additions and removals and updating the ensemble cluster node list. This happens on the [claimant's periodic tick](https://github.com/basho/riak_core/blob/develop/src/riak_core_claimant.erl#L636)
 
 # Supervisor hierarchy
 
