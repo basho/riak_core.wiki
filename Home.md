@@ -70,6 +70,8 @@ See https://gist.github.com/jrwest/d290c14e1c472e562548
 
 When the strong consistency subsystem is enabled (see [riak_ensemble](https://github.com/basho/riak_ensemble/wiki)), the claimant is responsible for detecting node additions and removals and updating the ensemble cluster node list. This happens on the [claimant's periodic tick](https://github.com/basho/riak_core/blob/develop/src/riak_core_claimant.erl#L636)
 
+Additionally, care is taken to avoid removing nodes until they are not part of the ensemble cluster.  This happens in [riak_core_claimant:maybe_remove_exiting/2](https://github.com/basho/riak_core/blob/develop/src/riak_core_claimant.erl#L1203), where it checks if members of the root ensemble still exist on the exiting nodes.
+
 # Supervisor hierarchy
 
 At the top, we have the [riak_core_sup](https://github.com/basho/riak_core/blob/master/src/riak_core_sup.erl) module.  Underneath that supervisor, we have the following process hierarchy:
