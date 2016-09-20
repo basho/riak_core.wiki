@@ -31,7 +31,7 @@ across multiple modules. These parts can be divided into three
 categories: representation, storage and broadcast. Unifying them is
 the API, which presents the subsystem as one cohesive unit to clients.
 
-![Cluster Metadata Structure](http://public.jordanwest.me/media/cluster-metadata-high-level.png)
+[[images/cluster_metadata_architecture.png]]
 
 ### 1.1 Representation
 
