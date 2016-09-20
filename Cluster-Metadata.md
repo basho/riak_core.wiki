@@ -146,7 +146,7 @@ an eventually consistent store where acknowledgment is only required
 from one node for both types of operations can lead to an interesting
 pathological case where siblings continue to be produce (although the
 set does not grow unbounded). A very rough exploration of this can be
-found [here](https://gist.github.com/jrwest/f8c0d49174f4db1c4c88).
+found [[here|Pathological-Eventual-Consistency-in-Cluster-Metadata]].
 
 If a `riak_core` application is likely to have concurrent writes and
 wishes to read extremely frequently, e.g. in the Riak request path, it
