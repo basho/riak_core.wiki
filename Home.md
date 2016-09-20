@@ -66,6 +66,7 @@ See [riak_core_capability](https://github.com/basho/riak_core/blob/master/src/ri
 
 * For _usage_ of Cluster Metadata, see [[Cluster Metadata|Cluster-Metadata]]
 * For a better understanding of how it works, see [[Cluster Metadata Internals|Cluster-Metadata-Internals]]
+* Cluster Metadata uses [[Riak Core Broadcast|Riak-Core-Broadcast]] to distribute data.
 
 ## Strong Consistency
 
