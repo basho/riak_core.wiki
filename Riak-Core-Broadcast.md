@@ -1,4 +1,4 @@
-# riak_core_broadcast
+# Riak Core Broadcast
 
 The following describe the broadcast subsystems implemented by
 `riak_core_broadcast`. It is intended for those wishing to use the
@@ -49,12 +49,12 @@ the necessary requirements (see
 A broadcasted message will be delivered to all nodes *at least
 once*. There is one exception: when a node the a broadcast originates on is
 removed before it can deliver the payload to at least one other
-node, this guaruntee is not met.
+node, this guarantee is not met.
 ```
 
 Exploration of ways to mitigate the exception mentioned are being
 tracked in
-[this issuee](https://github.com/basho/riak_core/issues/439).
+[this issue](https://github.com/basho/riak_core/issues/439).
 
 
 ## 2. Implementation
@@ -200,6 +200,6 @@ the protocol to modify things as needed.
 
 ## 4. References
 
-* [1] [Epidemic Algorithms for Replicated Database Maintenence](http://dl.acm.org/citation.cfm?id=41841)
+* [1] [Epidemic Algorithms for Replicated Database Maintenance](http://dl.acm.org/citation.cfm?id=41841)
 * [2] [Epidemic Broadcast Trees](http://ieeexplore.ieee.org/xpl/articleDetails.jsp?reload=true&arnumber=4365705)
 * [3] [HyParView: a Membership Protocol for Reliable Gossip-Based Broadcast](http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.190.3289)
