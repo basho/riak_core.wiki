@@ -64,7 +64,7 @@ See [riak_core_capability](https://github.com/basho/riak_core/blob/master/src/ri
 
 ## Cluster Metadata
 
-See https://gist.github.com/jrwest/d290c14e1c472e562548
+See [[Cluster Metadata|Cluster-Metadata]].
 
 ## Strong Consistency
 
